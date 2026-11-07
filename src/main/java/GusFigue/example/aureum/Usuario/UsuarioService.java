@@ -2,6 +2,7 @@ package GusFigue.example.aureum.Usuario;
 
 import GusFigue.example.aureum.Usuario.DTO.CadastrarUsuarioDTO;
 import GusFigue.example.aureum.Usuario.DTO.UsuarioRespostaDTO;
+import GusFigue.example.aureum.Utils.ExceptionHandler.EmailJaCadastradoException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,7 +23,7 @@ public class UsuarioService {
     public UsuarioEntity cadatrarUsuario(CadastrarUsuarioDTO dto) {
 
         if (usuarioRepository.existsByEmail(dto.email())) {
-            throw new IllegalArgumentException( //Criar tratamento personalizado depois
+            throw new EmailJaCadastradoException(
                     "E-mail já cadastrado"
             );
         }
