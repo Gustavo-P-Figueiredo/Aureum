@@ -1,10 +1,13 @@
 package GusFigue.example.aureum.Usuario;
 
+import GusFigue.example.aureum.Conta.ContaEntity;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
+import java.util.List;
 
 @Entity(name = "usuario")
 @Table(name = "usuario")
@@ -29,4 +32,7 @@ public class UsuarioEntity {
 
     @Column(nullable = false)
     private Boolean ativo = true;
+
+    @OneToMany(mappedBy = "proprietario", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private List<ContaEntity> contas;
 }

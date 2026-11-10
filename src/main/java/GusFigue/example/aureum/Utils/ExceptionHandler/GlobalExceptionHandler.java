@@ -27,4 +27,13 @@ public class GlobalExceptionHandler {
                 .status(HttpStatus.UNAUTHORIZED)
                 .body(Map.of("mensagem", "E-mail ou senha inválidos."));
     }
+
+    @ExceptionHandler(ContaNaoEncontradaException.class)
+    public ResponseEntity<Map<String, String>> tratarContaNaoEncontrada(
+            ContaNaoEncontradaException exception) {
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(Map.of("mensagem", "Conta não encontrada"));
+    }
+
 }
