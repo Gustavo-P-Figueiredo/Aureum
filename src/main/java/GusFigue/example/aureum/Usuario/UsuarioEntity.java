@@ -1,5 +1,6 @@
 package GusFigue.example.aureum.Usuario;
 
+import GusFigue.example.aureum.Categoria.CategoriaEntity;
 import GusFigue.example.aureum.Conta.ContaEntity;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -35,4 +36,7 @@ public class UsuarioEntity {
 
     @OneToMany(mappedBy = "proprietario", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<ContaEntity> contas;
+
+    @OneToMany(mappedBy = "proprietario", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private List<CategoriaEntity> categorias;
 }

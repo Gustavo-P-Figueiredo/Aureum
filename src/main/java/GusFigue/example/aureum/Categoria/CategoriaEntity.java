@@ -1,5 +1,6 @@
 package GusFigue.example.aureum.Categoria;
 
+import GusFigue.example.aureum.Usuario.UsuarioEntity;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -22,7 +23,12 @@ public class CategoriaEntity {
 
     private String descricao;
 
-    private String tipo;
+    @Enumerated(EnumType.STRING)
+    private tipoCategoria tipo;
 
     private Boolean ativo;
+
+    @ManyToOne()
+    @JoinColumn(name = "usuario_id", nullable = false)
+    private UsuarioEntity proprietario;
 }
