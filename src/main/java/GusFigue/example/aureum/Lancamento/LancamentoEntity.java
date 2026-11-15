@@ -1,4 +1,4 @@
-package GusFigue.example.aureum.Renda;
+package GusFigue.example.aureum.Lancamento;
 import GusFigue.example.aureum.Categoria.CategoriaEntity;
 import GusFigue.example.aureum.Conta.ContaEntity;
 import GusFigue.example.aureum.Utils.DiaSemana;
@@ -17,7 +17,7 @@ import java.time.LocalDate;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-public class RendaEntity {
+public class LancamentoEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -29,7 +29,7 @@ public class RendaEntity {
 
     @ManyToOne
     @JoinColumn(name = "categoria_id")
-    private CategoriaEntity categoria;
+    private CategoriaEntity categoria; //Através do tipo da categoria será definido se retira ou adiciona valor
 
     private String descricao;
 
