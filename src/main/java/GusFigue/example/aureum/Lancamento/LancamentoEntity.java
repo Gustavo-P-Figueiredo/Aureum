@@ -1,6 +1,7 @@
 package GusFigue.example.aureum.Lancamento;
 import GusFigue.example.aureum.Categoria.CategoriaEntity;
 import GusFigue.example.aureum.Conta.ContaEntity;
+import GusFigue.example.aureum.Usuario.UsuarioEntity;
 import GusFigue.example.aureum.Utils.DiaSemana;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -11,8 +12,8 @@ import lombok.Setter;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-@Entity(name = "renda")
-@Table(name = "renda")
+@Entity(name = "lancamento")
+@Table(name = "lancamento")
 @Getter
 @Setter
 @AllArgsConstructor
@@ -30,6 +31,12 @@ public class LancamentoEntity {
     @ManyToOne
     @JoinColumn(name = "categoria_id")
     private CategoriaEntity categoria; //Através do tipo da categoria será definido se retira ou adiciona valor
+
+    @ManyToOne
+    @JoinColumn(name = "usuario_id", nullable = false)
+    private UsuarioEntity proprietario;
+
+    private String nome;
 
     private String descricao;
 

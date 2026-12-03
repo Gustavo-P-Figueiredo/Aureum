@@ -12,18 +12,18 @@ public interface MovimentacaoRepository extends JpaRepository<MovimentacaoEntity
 
     boolean existsByLancamento_IdAndDataExecucao(Long lancamentoId, LocalDate dataExecucao);
 
-    @Query("""
-        SELECT COALESCE(SUM(
-            CASE
-                WHEN m.tipo = :tipoRenda THEN m.valor
-                WHEN m.tipo = :tipoDespesa THEN -m.valor
-                ELSE 0
-            END    
-            ), 0
-        )
-        FROM MovimentacaoEntity m
-        WHERE m.conta.id = :contaId
-    """)
+    @Query(value = """
+                SELECT COALESCE(SUM(
+                    CASE
+                        WHEN m.tipo = :tipoRenda THEN m.valor
+                        WHEN m.tipo = :tipoDespesa THEN -m.valor
+                        ELSE 0
+                    END
+                    ), 0
+                )
+                FROM movimentacao m
+                WHERE m.conta.id = :contaId
+            """)
     BigDecimal calcularSaldoMovimentacoes(
       @Param("contaId") Long contaId,
       @Param("tipoRenda") tipoCategoria tipoRenda,

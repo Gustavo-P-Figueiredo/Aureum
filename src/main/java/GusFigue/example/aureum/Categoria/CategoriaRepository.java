@@ -12,4 +12,5 @@ public interface CategoriaRepository extends JpaRepository<CategoriaEntity, Long
     List<CategoriaEntity> findAllByProprietario_IdAndAtivoTrue (Long usuarioId);
 
     Optional<CategoriaEntity> findByIdAndProprietario_Id (Long id, Long usuarioId);
+
 }
