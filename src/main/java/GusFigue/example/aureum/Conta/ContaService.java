@@ -1,14 +1,18 @@
 package GusFigue.example.aureum.Conta;
 
+import GusFigue.example.aureum.Categoria.tipoCategoria;
 import GusFigue.example.aureum.Conta.DTO.AtualizarContaDTO;
 import GusFigue.example.aureum.Conta.DTO.CadastrarContaDTO;
 import GusFigue.example.aureum.Conta.DTO.ContaResponseDTO;
+import GusFigue.example.aureum.Movimentacao.MovimentacaoEntity;
+import GusFigue.example.aureum.Movimentacao.MovimentacaoRepository;
 import GusFigue.example.aureum.Usuario.UsuarioEntity;
 import GusFigue.example.aureum.Utils.ExceptionHandler.ContaNaoEncontradaException;
 import GusFigue.example.aureum.Utils.UsuarioAutenticado;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Service
@@ -21,6 +25,25 @@ public class ContaService {
 
     private final ContaMapper contaMapper;
 
+    private final MovimentacaoRepository movimentacaoRepository;
+
+    private BigDecimal calcularSaldoAtual(ContaEntity conta) {
+        BigDecimal totalMovimentacao =
+                movimentacaoRepository.calcularSaldoMovimentacoes(
+                        conta.getId(),
+                        tipoCategoria.RENDA,
+                        tipoCategoria.DESPESA);
+
+        return conta.getSaldoInicial().add(totalMovimentacao);
+    }
+
+    private ContaResponseDTO toResponseDTO(ContaEntity conta) {
+
+        BigDecimal saldoAtual = calcularSaldoAtual(conta);
+
+        return contaMapper.toDTO(conta, saldoAtual);
+    }
+
     public ContaResponseDTO cadastrarConta(CadastrarContaDTO dto) {
         ContaEntity contaEntity = new ContaEntity();
 
@@ -32,26 +55,26 @@ public class ContaService {
 
          ContaEntity contaSalva = contaRepository.save(contaEntity);
 
-         return contaMapper.toDTO(contaSalva);
+         return toResponseDTO(contaSalva);
     }
 
-    public List<ContaResponseDTO> listarConta(ContaResponseDTO dto) {
+    public List<ContaResponseDTO> listarConta() {
         UsuarioEntity usuario = usuarioAutenticado.buscarUsuarioAutenticado();
 
         List<ContaEntity> contas = contaRepository.findAllByProprietario_Id(usuario.getId());
 
         return contas.stream()
-                .map(contaMapper::toDTO)
+                .map(this::toResponseDTO)
                 .toList();
     }
 
-    public List<ContaResponseDTO> listarContasAtivas(ContaResponseDTO dto) {
+    public List<ContaResponseDTO> listarContasAtivas() {
         UsuarioEntity usuarioEntity = usuarioAutenticado.buscarUsuarioAutenticado();
 
         List<ContaEntity> contasAtivas = contaRepository.findAllByProprietario_IdAndAtivoTrue(usuarioEntity.getId());
 
         return contasAtivas.stream()
-                .map(contaMapper::toDTO)
+                .map(this::toResponseDTO)
                 .toList();
     }
 
@@ -61,7 +84,7 @@ public class ContaService {
         ContaEntity contaEntity = contaRepository.findByIdAndProprietario_Id(id, usuario.getId())
             .orElseThrow(() -> new ContaNaoEncontradaException("Conta não encontrada"));
 
-        return contaMapper.toDTO(contaEntity);
+        return toResponseDTO(contaEntity);
     }
 
     public ContaResponseDTO atualizarConta(AtualizarContaDTO dto, Long id) {
@@ -72,11 +95,10 @@ public class ContaService {
 
         contaEntity.setNome(dto.nome());
         contaEntity.setTipo(dto.tipo());
-        contaEntity.setSaldoInicial(dto.saldoInicial());
 
         ContaEntity contaAtualizada = contaRepository.save(contaEntity);
 
-        return contaMapper.toDTO(contaAtualizada);
+        return toResponseDTO(contaAtualizada);
     }
 
     public ContaResponseDTO inativarConta(Long id) {
@@ -89,7 +111,7 @@ public class ContaService {
 
         ContaEntity contaInativada = contaRepository.save(contaEntity);
 
-        return contaMapper.toDTO(contaInativada);
+        return toResponseDTO(contaInativada);
     }
 
     public ContaResponseDTO ativarConta(Long id) {
@@ -102,6 +124,6 @@ public class ContaService {
 
         ContaEntity contaAtivada = contaRepository.save(contaEntity);
 
-        return contaMapper.toDTO(contaAtivada);
+        return toResponseDTO(contaAtivada);
     }
 }

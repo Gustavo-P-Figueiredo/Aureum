@@ -1,0 +1,32 @@
+package GusFigue.example.aureum.Movimentacao;
+
+import GusFigue.example.aureum.Categoria.tipoCategoria;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+
+public interface MovimentacaoRepository extends JpaRepository<MovimentacaoEntity, Long> {
+
+    boolean existsByLancamento_IdAndDataExecucao(Long lancamentoId, LocalDate dataExecucao);
+
+    @Query("""
+        SELECT COALESCE(SUM(
+            CASE
+                WHEN m.tipo = :tipoRenda THEN m.valor
+                WHEN m.tipo = :tipoDespesa THEN -m.valor
+                ELSE 0
+            END    
+            ), 0
+        )
+        FROM MovimentacaoEntity m
+        WHERE m.conta.id = :contaId
+    """)
+    BigDecimal calcularSaldoMovimentacoes(
+      @Param("contaId") Long contaId,
+      @Param("tipoRenda") tipoCategoria tipoRenda,
+      @Param("tipoDespesa") tipoCategoria tipoDespesa
+      );
+}

@@ -13,5 +13,7 @@ public record ContaResponseDTO(
 
         BigDecimal saldoInicial,
 
-        Boolean ativo
+        Boolean ativo,
+
+        BigDecimal saldoAtual
 ) {}

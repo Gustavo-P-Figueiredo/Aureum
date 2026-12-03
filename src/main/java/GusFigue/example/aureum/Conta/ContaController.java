@@ -26,15 +26,15 @@ public class ContaController {
     }
 
     @GetMapping
-    public List<ContaResponseDTO> listarContasAtivas(ContaResponseDTO dto) {
-        List<ContaResponseDTO> contas = contaService.listarContasAtivas(dto);
+    public List<ContaResponseDTO> listarContasAtivas() {
+        List<ContaResponseDTO> contas = contaService.listarContasAtivas();
 
         return ResponseEntity.ok(contas).getBody();
     }
 
     @GetMapping("/inativas")
-    public List<ContaResponseDTO> listarContas(ContaResponseDTO dto) {
-        List<ContaResponseDTO> contas = contaService.listarConta(dto);
+    public List<ContaResponseDTO> listarContas() {
+        List<ContaResponseDTO> contas = contaService.listarConta();
 
         return ResponseEntity.ok(contas).getBody();
     }
