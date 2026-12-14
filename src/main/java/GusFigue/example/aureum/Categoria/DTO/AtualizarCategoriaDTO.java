@@ -1,6 +1,6 @@
 package GusFigue.example.aureum.Categoria.DTO;
 
-import GusFigue.example.aureum.Categoria.tipoCategoria;
+import GusFigue.example.aureum.Categoria.TipoCategoria;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -15,7 +15,7 @@ public record AtualizarCategoriaDTO(
         String descricao,
 
         @NotNull
-        tipoCategoria tipo,
+        TipoCategoria tipo,
 
         Boolean ativo
 ) {}

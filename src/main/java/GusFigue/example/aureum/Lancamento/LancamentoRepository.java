@@ -5,11 +5,11 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 import java.util.Optional;
 
-public interface LancamentoRepository extends JpaRepository<LancamentoEntity, Long>{
+public interface LancamentoRepository extends JpaRepository<LancamentoEntity, Long> {
 
-    List<LancamentoEntity> findAllByProprietario_id(Long usuario_id);
+    List<LancamentoEntity> findAllByProprietario_Id(Long usuarioId);
 
-    List<LancamentoEntity> findAllByProprietario_idAndAtivoTrue(Long usuario_id);
+    List<LancamentoEntity> findAllByProprietario_IdAndAtivoTrue(Long usuarioId);
 
-    Optional<LancamentoEntity> findByIdAndProprietario_id(Long id, Long usuario_id);
+    Optional<LancamentoEntity> findByIdAndProprietario_Id(Long id, Long usuarioId);
 }

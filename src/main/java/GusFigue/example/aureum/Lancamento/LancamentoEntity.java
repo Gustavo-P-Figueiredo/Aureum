@@ -44,7 +44,7 @@ public class LancamentoEntity {
     private BigDecimal valor;
 
     @Enumerated(EnumType.STRING)
-    private tipoRecorrencia recorrencia;
+    private TipoRecorrencia recorrencia;
 
     private Integer diaMes;
 

@@ -1,13 +1,13 @@
 package GusFigue.example.aureum.Categoria.DTO;
 
-import GusFigue.example.aureum.Categoria.tipoCategoria;
+import GusFigue.example.aureum.Categoria.TipoCategoria;
 
 public record CategoriaResponseDTO(
         Long id,
 
         String nome,
 
-        tipoCategoria tipo,
+        TipoCategoria tipo,
 
         Boolean ativo
 ) {}

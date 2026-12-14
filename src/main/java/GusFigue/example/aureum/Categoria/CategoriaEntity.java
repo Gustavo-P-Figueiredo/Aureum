@@ -24,7 +24,7 @@ public class CategoriaEntity {
     private String descricao;
 
     @Enumerated(EnumType.STRING)
-    private tipoCategoria tipo;
+    private TipoCategoria tipo;
 
     private Boolean ativo;
 

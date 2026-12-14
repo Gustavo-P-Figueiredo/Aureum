@@ -1,6 +1,6 @@
 package GusFigue.example.aureum.Lancamento.DTO;
 
-import GusFigue.example.aureum.Lancamento.tipoRecorrencia;
+import GusFigue.example.aureum.Lancamento.TipoRecorrencia;
 import GusFigue.example.aureum.Utils.DiaSemana;
 
 import java.math.BigDecimal;
@@ -19,7 +19,7 @@ public record LancamentoResponseDTO(
 
    BigDecimal valor,
 
-   tipoRecorrencia recorrencia,
+   TipoRecorrencia recorrencia,
 
    Integer diaMes,
 

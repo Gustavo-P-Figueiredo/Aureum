@@ -1,6 +1,6 @@
 package GusFigue.example.aureum.Lancamento.DTO;
 
-import GusFigue.example.aureum.Lancamento.tipoRecorrencia;
+import GusFigue.example.aureum.Lancamento.TipoRecorrencia;
 import GusFigue.example.aureum.Utils.DiaSemana;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -31,7 +31,7 @@ public record AtualizarLancamentoDTO(
         BigDecimal valor,
 
         @NotNull
-        tipoRecorrencia recorrencia,
+        TipoRecorrencia recorrencia,
 
         @Enumerated(EnumType.STRING)
         @NotNull

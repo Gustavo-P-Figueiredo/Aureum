@@ -1,6 +1,6 @@
 package GusFigue.example.aureum.Categoria;
 
-public enum tipoCategoria {
+public enum TipoCategoria {
     RENDA,
     DESPESA
 }

@@ -1,10 +1,9 @@
 package GusFigue.example.aureum.Conta;
 
-import GusFigue.example.aureum.Categoria.tipoCategoria;
+import GusFigue.example.aureum.Categoria.TipoCategoria;
 import GusFigue.example.aureum.Conta.DTO.AtualizarContaDTO;
 import GusFigue.example.aureum.Conta.DTO.CadastrarContaDTO;
 import GusFigue.example.aureum.Conta.DTO.ContaResponseDTO;
-import GusFigue.example.aureum.Movimentacao.MovimentacaoEntity;
 import GusFigue.example.aureum.Movimentacao.MovimentacaoRepository;
 import GusFigue.example.aureum.Usuario.UsuarioEntity;
 import GusFigue.example.aureum.Utils.ExceptionHandler.ContaNaoEncontradaException;
@@ -31,8 +30,8 @@ public class ContaService {
         BigDecimal totalMovimentacao =
                 movimentacaoRepository.calcularSaldoMovimentacoes(
                         conta.getId(),
-                        tipoCategoria.RENDA,
-                        tipoCategoria.DESPESA);
+                        TipoCategoria.RENDA,
+                        TipoCategoria.DESPESA);
 
         return conta.getSaldoInicial().add(totalMovimentacao);
     }

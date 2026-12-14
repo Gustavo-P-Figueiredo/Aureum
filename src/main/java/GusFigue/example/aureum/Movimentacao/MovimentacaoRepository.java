@@ -1,6 +1,6 @@
 package GusFigue.example.aureum.Movimentacao;
 
-import GusFigue.example.aureum.Categoria.tipoCategoria;
+import GusFigue.example.aureum.Categoria.TipoCategoria;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -26,7 +26,7 @@ public interface MovimentacaoRepository extends JpaRepository<MovimentacaoEntity
             """)
     BigDecimal calcularSaldoMovimentacoes(
       @Param("contaId") Long contaId,
-      @Param("tipoRenda") tipoCategoria tipoRenda,
-      @Param("tipoDespesa") tipoCategoria tipoDespesa
+      @Param("tipoRenda") TipoCategoria tipoRenda,
+      @Param("tipoDespesa") TipoCategoria tipoDespesa
       );
 }

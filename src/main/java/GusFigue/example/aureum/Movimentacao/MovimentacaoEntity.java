@@ -1,6 +1,6 @@
 package GusFigue.example.aureum.Movimentacao;
 
-import GusFigue.example.aureum.Categoria.tipoCategoria;
+import GusFigue.example.aureum.Categoria.TipoCategoria;
 import GusFigue.example.aureum.Conta.ContaEntity;
 import GusFigue.example.aureum.Lancamento.LancamentoEntity;
 import jakarta.persistence.*;
@@ -36,7 +36,7 @@ public class MovimentacaoEntity {
     private BigDecimal valor;
 
     @Enumerated(EnumType.STRING)
-    private tipoCategoria tipo;
+    private TipoCategoria tipo;
 
     private LocalDate dataExecucao;
 }

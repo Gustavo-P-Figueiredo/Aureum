@@ -8,14 +8,20 @@ import GusFigue.example.aureum.Lancamento.DTO.CadastrarLancamentoDiarioDTO;
 import GusFigue.example.aureum.Lancamento.DTO.CadastrarLancamentoMensalDTO;
 import GusFigue.example.aureum.Lancamento.DTO.CadastrarLancamentoPontualDTO;
 import GusFigue.example.aureum.Lancamento.DTO.LancamentoResponseDTO;
+import GusFigue.example.aureum.Movimentacao.MovimentacaoEntity;
+import GusFigue.example.aureum.Movimentacao.MovimentacaoRepository;
 import GusFigue.example.aureum.Usuario.UsuarioEntity;
+import GusFigue.example.aureum.Utils.DiaSemana;
 import GusFigue.example.aureum.Utils.ExceptionHandler.CategoriaNaoEncontradaException;
 import GusFigue.example.aureum.Utils.ExceptionHandler.ContaNaoEncontradaException;
 import GusFigue.example.aureum.Utils.UsuarioAutenticado;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.Objects;
 
 //TODO
 // Buscar usuário autenticado
@@ -33,9 +39,53 @@ public class LancamentoService {
 
     private final ContaRepository contaRepository;
 
+    private final MovimentacaoRepository movimentacaoRepository;
+
     private final LancamentoMapper lancamentoMapper;
 
     private final UsuarioAutenticado usuarioAutenticado;
+
+    private final RegraExecucaoLancamento regraExecucaoLancamento;
+
+    @Transactional
+    public void executarLancamento(Long id){
+        UsuarioEntity usuarioEntity = usuarioAutenticado.buscarUsuarioAutenticado();
+
+        LancamentoEntity lancamento = lancamentoRepository.findByIdAndProprietario_Id(id, usuarioEntity.getId())
+                .orElseThrow(() -> new RuntimeException("Lançamento não encontrado")); //Fazer exception personalizada
+
+        LocalDate hoje = LocalDate.now();
+
+        if(!Boolean.TRUE.equals(lancamento.getAtivo())) {
+            throw new IllegalStateException("Lançamento inativo");
+        }
+
+        if (!Boolean.TRUE.equals(lancamento.getConta().getAtivo())) {
+            throw new IllegalStateException("Conta vinculada ao lançamento está inativa");
+        }
+
+        if (!Boolean.TRUE.equals(lancamento.getCategoria().getAtivo())) {
+            throw new IllegalStateException("Categoria vinculada ao lançamento está inativa");
+        }
+
+        if(!regraExecucaoLancamento.deveExecutarHoje(lancamento, hoje)) {
+            throw new IllegalStateException("Lançamento não está programado para hoje");
+        }
+
+        if(movimentacaoRepository.existsByLancamento_IdAndDataExecucao(id, hoje)) {
+            throw new IllegalStateException("Lançamento já executado nessa data");
+        }
+
+        MovimentacaoEntity movimentacao = new MovimentacaoEntity();
+
+        movimentacao.setLancamento(lancamento);
+        movimentacao.setConta(lancamento.getConta());
+        movimentacao.setValor(lancamento.getValor());
+        movimentacao.setTipo(lancamento.getCategoria().getTipo());
+        movimentacao.setDataExecucao(hoje);
+
+        movimentacaoRepository.save(movimentacao);
+    }
 
     private LancamentoEntity cadastrarLancamento(String nome,
                                                  String descricao,
@@ -72,7 +122,7 @@ public class LancamentoService {
             lancamentoEntity.setProprietario(usuarioEntity);
             lancamentoEntity.setCategoria(categoria);
             lancamentoEntity.setConta(conta);
-            lancamentoEntity.setRecorrencia(tipoRecorrencia.SEMANAL);
+            lancamentoEntity.setRecorrencia(TipoRecorrencia.SEMANAL);
             lancamentoEntity.setDiaSemana(dto.diaSemana());
 
         LancamentoEntity lancamentoDiario = lancamentoRepository.save(lancamentoEntity);
@@ -102,7 +152,7 @@ public class LancamentoService {
         lancamentoEntity.setProprietario(usuarioEntity);
         lancamentoEntity.setCategoria(categoria);
         lancamentoEntity.setConta(conta);
-        lancamentoEntity.setRecorrencia(tipoRecorrencia.MENSAL);
+        lancamentoEntity.setRecorrencia(TipoRecorrencia.MENSAL);
         lancamentoEntity.setDiaMes(dto.diaMes());
 
         LancamentoEntity lancamentoMensal = lancamentoRepository.save(lancamentoEntity);
@@ -132,7 +182,7 @@ public class LancamentoService {
         lancamentoEntity.setProprietario(usuarioEntity);
         lancamentoEntity.setCategoria(categoria);
         lancamentoEntity.setConta(conta);
-        lancamentoEntity.setRecorrencia(tipoRecorrencia.PONTUAL);
+        lancamentoEntity.setRecorrencia(TipoRecorrencia.PONTUAL);
         lancamentoEntity.setDataPontual(dto.pontual());
 
         LancamentoEntity lancamentoPontual = lancamentoRepository.save(lancamentoEntity);
