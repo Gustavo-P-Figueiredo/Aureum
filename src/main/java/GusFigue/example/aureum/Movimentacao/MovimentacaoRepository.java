@@ -24,6 +24,7 @@ public interface MovimentacaoRepository extends JpaRepository<MovimentacaoEntity
                 FROM movimentacao m
                 WHERE m.conta.id = :contaId
             """)
+
     BigDecimal calcularSaldoMovimentacoes(
       @Param("contaId") Long contaId,
       @Param("tipoRenda") TipoCategoria tipoRenda,

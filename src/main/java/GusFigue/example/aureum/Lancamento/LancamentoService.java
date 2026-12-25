@@ -11,7 +11,6 @@ import GusFigue.example.aureum.Lancamento.DTO.LancamentoResponseDTO;
 import GusFigue.example.aureum.Movimentacao.MovimentacaoEntity;
 import GusFigue.example.aureum.Movimentacao.MovimentacaoRepository;
 import GusFigue.example.aureum.Usuario.UsuarioEntity;
-import GusFigue.example.aureum.Utils.DiaSemana;
 import GusFigue.example.aureum.Utils.ExceptionHandler.CategoriaNaoEncontradaException;
 import GusFigue.example.aureum.Utils.ExceptionHandler.ContaNaoEncontradaException;
 import GusFigue.example.aureum.Utils.UsuarioAutenticado;
@@ -21,7 +20,6 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.Objects;
 
 //TODO
 // Buscar usuário autenticado
@@ -48,13 +46,24 @@ public class LancamentoService {
     private final RegraExecucaoLancamento regraExecucaoLancamento;
 
     @Transactional
-    public void executarLancamento(Long id){
+    public void executarLancamento(Long id) {
         UsuarioEntity usuarioEntity = usuarioAutenticado.buscarUsuarioAutenticado();
 
         LancamentoEntity lancamento = lancamentoRepository.findByIdAndProprietario_Id(id, usuarioEntity.getId())
                 .orElseThrow(() -> new RuntimeException("Lançamento não encontrado")); //Fazer exception personalizada
 
-        LocalDate hoje = LocalDate.now();
+        processarLancamento(lancamento, LocalDate.now());
+    }
+
+    @Transactional
+    public void executarLancamentoAutomatico(Long id, LocalDate dataExecucao) {
+        LancamentoEntity lancamento = lancamentoRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Lançamento não encontrado")); //Fazer exception personalizada
+
+        processarLancamento(lancamento, dataExecucao);
+    }
+
+    private void processarLancamento(LancamentoEntity lancamento, LocalDate hoje) {
 
         if(!Boolean.TRUE.equals(lancamento.getAtivo())) {
             throw new IllegalStateException("Lançamento inativo");
@@ -72,7 +81,7 @@ public class LancamentoService {
             throw new IllegalStateException("Lançamento não está programado para hoje");
         }
 
-        if(movimentacaoRepository.existsByLancamento_IdAndDataExecucao(id, hoje)) {
+        if(movimentacaoRepository.existsByLancamento_IdAndDataExecucao(lancamento.getId(), hoje)) {
             throw new IllegalStateException("Lançamento já executado nessa data");
         }
 
